@@ -1,0 +1,44 @@
+name: Deploy lingqian static site to own server
+
+# 推送 main 自动部署；也可在 Actions 页面手动触发（workflow_dispatch）
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. 拉取代码
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 2. 注入部署服务器 SSH 私钥（仓库 Secret: DEPLOY_SSH_KEY，不明文写进代码）
+      - name: Configure SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.DEPLOY_SSH_KEY }}
+
+      # 3. 确保远端站点目录存在
+      - name: Ensure remote directory
+        run: |
+          ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+            root@82.156.242.188 "mkdir -p /var/www/lingqian"
+
+      # 4. rsync 同步静态文件到服务器；显式放开读取权限（nginx 用户需可读）
+      - name: Sync static files
+        run: |
+          SSH="ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
+          rsync -avz --no-owner --no-group \
+            --chmod=Du=rwx,Dg=rx,Do=rx,Fu=rw,Fg=r,Fo=r \
+            -e "$SSH" \
+            index.html favicon.ico \
+            root@82.156.242.188:/var/www/lingqian/
+
+      # 5. 本机校验页面已更新（标题命中即视为部署成功）
+      - name: Verify site
+        run: |
+          ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+            root@82.156.242.188 \
+            "curl -fsS -H 'Host: 82.156.242.188' http://127.0.0.1/lingqian/ | grep -q '每日心境灵签'"

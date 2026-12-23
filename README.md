@@ -6,8 +6,9 @@
 
 ```
 解忧灵签/
-├── index.html    # 前端全部代码（HTML + CSS + 内联 JS，自包含，无构建步骤）
-└── favicon.ico   # 站点图标（朱砂方章 · 吉）
+├── index.html                  # 前端全部代码（HTML + CSS + 内联 JS，自包含，无构建步骤）
+├── favicon.ico                 # 站点图标（朱砂方章 · 吉）
+└── .github/workflows/deploy.yml# GitHub Actions 自动部署流水线
 ```
 
 ## 本地预览
@@ -49,8 +50,22 @@
 
 ## 部署
 
-- 本项目为**纯静态**，可部署到 Nginx、GitHub Pages、任意静态托管/CDN。
-- 后端为独立项目、单独部署；后端未部署时，页面自动使用本地签库兜底。
+### 自动流水线（GitHub Actions → 自有服务器）
+
+- 推送 `main` 分支即触发 `.github/workflows/deploy.yml`：拉取代码 → 注入 SSH 私钥 → `rsync` 同步静态文件到服务器 `/var/www/lingqian/` → 本机校验页面标题；纯静态，无 Node / 构建步骤。
+- 线上地址（Nginx 子路径托管）：<http://82.156.242.188/lingqian/>
+- 服务器：`root@82.156.242.188`，站点目录 `/var/www/lingqian/`，Nginx 配置 `/etc/nginx/conf.d/dsjw.conf` 中的 `/lingqian/` location。
+
+### 一次性 Secret 配置（首次部署前）
+
+流水线通过仓库 Secret `DEPLOY_SSH_KEY` 读取服务器部署私钥，私钥**不写入仓库**：
+
+1. 打开仓库 `Settings → Secrets and variables → Actions`；
+2. 新建 Repository secret，名称填 `DEPLOY_SSH_KEY`；
+3. 值粘贴本地部署私钥内容（`~/.ssh/deploy_dsjw`），保存；
+4. 之后每次 push 到 `main` 自动上线，也可在 Actions 页面手动 `Run workflow`。
+
+> 域名 `https://sunnybox.asia/lingqian/` 已在 Nginx 443 块预留子路径，待域名 A 记录指向该服务器后即可访问；当前以 IP 直连为准。后端为独立项目、单独部署；后端未部署时，页面自动使用本地签库兜底。
 
 ## 技术要点
 
