@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>每日心境灵签 · 心境解忧馆</title>
 <meta name="description" content="静心三息，摇动签筒，抽取今日先贤赐予的心念指引。" />
+<link rel="icon" href="favicon.ico" />
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
 <style>
   /* ============ 基础与变量 ============ */
@@ -32,34 +33,38 @@
       radial-gradient(900px 600px at 90% 110%, rgba(217, 119, 6, 0.07), transparent 60%),
       linear-gradient(180deg, #FAF7F2 0%, #F7F2EA 100%);
     min-height: 100dvh;
+    overflow-x: hidden;
     touch-action: manipulation;
   }
   .stage {
     max-width: 720px;
     margin: 0 auto;
-    padding: clamp(16px, 4vw, 32px) clamp(16px, 5vw, 32px) calc(40px + env(safe-area-inset-bottom));
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(12px, 3vw, 22px) clamp(16px, 5vw, 32px) calc(16px + env(safe-area-inset-bottom));
   }
-  @media (min-width: 1024px) {
-    .stage { max-width: 1080px; }
+  @media (min-width: 900px) {
+    .stage { max-width: 1180px; }
   }
 
   /* ============ 页头 ============ */
-  header { text-align: center; position: relative; padding-top: 8px; }
+  header { text-align: center; position: relative; padding-top: 4px; }
   .badge {
     display: inline-flex; align-items: center; gap: 6px;
     background: linear-gradient(135deg, var(--cinnabar), var(--cinnabar-deep));
-    color: #FEF3C7; font-size: 13px; font-weight: 600; letter-spacing: 0.08em;
-    padding: 7px 16px; border-radius: 999px; box-shadow: 0 6px 16px rgba(185, 28, 28, 0.22);
+    color: #FEF3C7; font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
+    padding: 6px 14px; border-radius: 999px; box-shadow: 0 6px 16px rgba(185, 28, 28, 0.22);
   }
-  .badge .scroll { font-size: 15px; }
+  .badge .scroll { font-size: 14px; }
   h1 {
     font-family: var(--serif); font-weight: 900;
-    font-size: clamp(28px, 6vw, 40px); color: #1E293B;
-    margin-top: 18px; letter-spacing: 0.12em;
+    font-size: clamp(24px, 5vw, 34px); color: #1E293B;
+    margin-top: 12px; letter-spacing: 0.12em;
   }
   .subtitle {
-    margin-top: 10px; color: var(--ink-soft); font-size: clamp(13px, 3vw, 15px);
-    letter-spacing: 0.04em; line-height: 1.7;
+    margin-top: 6px; color: var(--ink-soft); font-size: clamp(12px, 3vw, 14px);
+    letter-spacing: 0.04em; line-height: 1.5;
   }
   .head-actions {
     position: absolute; top: 0; right: 0; display: flex; gap: 10px; align-items: center;
@@ -70,21 +75,9 @@
     display: flex; align-items: center; justify-content: center; transition: transform .15s ease;
   }
   .icon-btn:active { transform: scale(0.94); }
-  .mode-switch {
-    display: inline-flex; margin-top: 18px; background: rgba(255, 253, 249, 0.8);
-    border: 1px solid rgba(217, 119, 6, 0.25); border-radius: 999px; padding: 4px; gap: 4px;
-  }
-  .mode-switch button {
-    border: 0; background: transparent; font-family: var(--sans); font-size: 13px; color: var(--ink-soft);
-    padding: 8px 16px; border-radius: 999px; cursor: pointer; transition: all .2s ease;
-  }
-  .mode-switch button.active {
-    background: linear-gradient(135deg, var(--cinnabar), var(--gold)); color: #FFFDF9;
-    font-weight: 600; box-shadow: 0 4px 10px rgba(185, 28, 28, 0.2);
-  }
 
   /* ============ 视图通用 ============ */
-  .view { margin-top: clamp(24px, 5vw, 40px); }
+  .view { margin-top: clamp(14px, 3vw, 24px); }
   .fade-in { animation: fadeIn .45s cubic-bezier(.22,.9,.36,1) both; }
   @keyframes fadeIn {
     from { opacity: 0; transform: scale(0.98) translateY(8px); }
@@ -92,8 +85,8 @@
   }
 
   /* ============ 签筒视图 ============ */
-  #drawView { display: flex; flex-direction: column; align-items: center; }
-  .tube-wrap { position: relative; width: 190px; height: 250px; display: flex; justify-content: center; }
+  #drawView { display: flex; flex-direction: column; align-items: center; flex: 1; justify-content: center; }
+  .tube-wrap { position: relative; width: 150px; height: 172px; display: flex; justify-content: center; }
   .tube-wrap.shaking { animation: shake .16s ease-in-out infinite; }
   @keyframes shake {
     0%   { transform: rotate(-6deg) translateY(0); }
@@ -101,64 +94,64 @@
     100% { transform: rotate(-6deg) translateY(0); }
   }
   .stick {
-    position: absolute; bottom: 128px; width: 14px; border-radius: 6px 6px 4px 4px;
+    position: absolute; bottom: 96px; width: 12px; border-radius: 6px 6px 4px 4px;
     background: linear-gradient(180deg, #F5D9A8, #D9A85C);
     box-shadow: inset -2px 0 3px rgba(120, 72, 20, 0.25);
   }
-  .stick.s1 { height: 118px; left: 66px;  transform: rotate(-6deg); }
-  .stick.s2 { height: 96px;  left: 88px;  transform: rotate(2deg); }
-  .stick.s3 { height: 128px; left: 110px; transform: rotate(8deg); }
+  .stick.s1 { height: 88px; left: 44px;  transform: rotate(-6deg); }
+  .stick.s2 { height: 70px; left: 66px;  transform: rotate(2deg); }
+  .stick.s3 { height: 96px; left: 86px;  transform: rotate(8deg); }
   .tube {
-    position: absolute; bottom: 0; width: 150px; height: 150px;
+    position: absolute; bottom: 0; width: 120px; height: 120px;
     background: linear-gradient(180deg, #B45309 0%, #92400E 45%, #451A03 100%);
-    border: 4px solid rgba(251, 191, 36, 0.8);
-    border-radius: 20px 20px 26px 26px;
+    border: 3px solid rgba(251, 191, 36, 0.8);
+    border-radius: 18px 18px 22px 22px;
     box-shadow: 0 18px 34px rgba(69, 26, 3, 0.35), inset 0 6px 14px rgba(255, 255, 255, 0.12);
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
   }
   .tube::before {
-    content: ""; position: absolute; top: 10px; left: 14px; right: 14px; height: 10px;
+    content: ""; position: absolute; top: 8px; left: 12px; right: 12px; height: 8px;
     border-radius: 999px; background: rgba(69, 26, 3, 0.55);
   }
   .seal {
-    width: 52px; height: 52px; border-radius: 12px; background: var(--cinnabar);
+    width: 44px; height: 44px; border-radius: 10px; background: var(--cinnabar);
     border: 2px solid var(--gold-soft); color: var(--gold-soft);
-    font-family: var(--serif); font-weight: 900; font-size: 28px;
+    font-family: var(--serif); font-weight: 900; font-size: 24px;
     display: flex; align-items: center; justify-content: center;
     box-shadow: 0 4px 10px rgba(185, 28, 28, 0.35);
   }
   .tube-mark {
-    color: var(--gold-soft); font-family: var(--serif); font-size: 13px;
+    color: var(--gold-soft); font-family: var(--serif); font-size: 12px;
     letter-spacing: 0.35em; padding-left: 0.35em;
   }
 
-  /* 心境输入（AI 模式） */
+  /* 心绪输入 */
   .mood-panel {
-    width: 100%; max-width: 440px; margin-top: 26px;
-    background: var(--card); border: 1px solid rgba(217, 119, 6, 0.25); border-radius: 20px;
-    padding: 18px; display: none;
+    width: 100%; max-width: 440px; margin-top: 16px;
+    background: var(--card); border: 1px solid rgba(217, 119, 6, 0.25); border-radius: 18px;
+    padding: 14px; display: none;
   }
   .mood-panel.show { display: block; }
-  .mood-panel label { font-size: 13px; color: var(--ink-soft); letter-spacing: 0.05em; }
+  .mood-panel label { font-size: 12px; color: var(--ink-soft); letter-spacing: 0.05em; }
   .mood-panel textarea {
-    width: 100%; margin-top: 10px; resize: none; border: 1px solid rgba(217, 119, 6, 0.3);
-    border-radius: 14px; padding: 12px 14px; font-family: var(--sans); font-size: 15px;
-    background: #FFFDF9; color: var(--ink); line-height: 1.6; outline: none; min-height: 64px;
+    width: 100%; margin-top: 8px; resize: none; border: 1px solid rgba(217, 119, 6, 0.3);
+    border-radius: 12px; padding: 10px 12px; font-family: var(--sans); font-size: 14px;
+    background: #FFFDF9; color: var(--ink); line-height: 1.5; outline: none; min-height: 50px;
   }
   .mood-panel textarea:focus { border-color: var(--gold); }
-  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .tag {
     border: 1px solid rgba(6, 78, 59, 0.25); background: rgba(236, 253, 245, 0.6);
-    color: #064E3B; font-size: 13px; padding: 7px 14px; border-radius: 999px; cursor: pointer;
+    color: #064E3B; font-size: 12px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
     transition: all .15s ease;
   }
   .tag.active { background: #064E3B; color: #ECFDF5; }
 
   /* 主按钮 */
   .draw-btn {
-    margin-top: 30px; width: 100%; max-width: 440px; min-height: 50px; border: 0; border-radius: 18px;
+    margin-top: 18px; width: 100%; max-width: 440px; min-height: 46px; border: 0; border-radius: 16px;
     background: linear-gradient(135deg, #DC2626 0%, #D97706 60%, #B45309 100%);
-    color: #FFFDF9; font-family: var(--serif); font-weight: 700; font-size: 17px; letter-spacing: 0.12em;
+    color: #FFFDF9; font-family: var(--serif); font-weight: 700; font-size: 16px; letter-spacing: 0.12em;
     cursor: pointer; box-shadow: 0 12px 26px rgba(185, 28, 28, 0.28);
     transition: transform .15s ease, box-shadow .15s ease; display: flex; align-items: center; justify-content: center; gap: 10px;
   }
@@ -166,53 +159,50 @@
   .draw-btn:disabled { opacity: 0.7; cursor: not-allowed; }
   .draw-btn .spin { display: inline-block; animation: rotate 1s linear infinite; }
   @keyframes rotate { to { transform: rotate(360deg); } }
-  @media (min-width: 640px) {
+  @media (min-width: 900px) {
     .draw-btn { width: auto; padding: 0 40px; }
   }
 
   /* ============ 灵签卡片 ============ */
   #resultView { display: none; }
-  .result-grid { display: grid; gap: 22px; }
-  @media (min-width: 1024px) {
-    .result-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); align-items: start; }
-  }
+  .result-grid { display: grid; gap: 16px; }
   .slip-card {
     background: var(--card); border: 1px solid rgba(217, 119, 6, 0.35);
-    border-radius: 26px; padding: clamp(20px, 4.5vw, 30px);
+    border-radius: 22px; padding: clamp(16px, 3.5vw, 22px);
     box-shadow: 0 20px 44px rgba(120, 72, 20, 0.12);
   }
   .slip-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
   .date-badge {
-    background: rgba(254, 243, 199, 0.55); color: #92400E; font-size: 13px;
-    padding: 7px 13px; border-radius: 999px; letter-spacing: 0.03em;
+    background: rgba(254, 243, 199, 0.55); color: #92400E; font-size: 12px;
+    padding: 6px 12px; border-radius: 999px; letter-spacing: 0.03em;
   }
   .level-badge {
     background: var(--cinnabar-deep); color: #FEF3C7; font-family: var(--serif); font-weight: 700;
-    font-size: 14px; padding: 8px 15px; border-radius: 999px; letter-spacing: 0.06em;
+    font-size: 13px; padding: 7px 14px; border-radius: 999px; letter-spacing: 0.06em;
     box-shadow: 0 4px 12px rgba(185, 28, 28, 0.25);
   }
   .verse-block {
-    margin: 22px 0; padding: 22px 8px; border-top: 1px dashed rgba(217, 119, 6, 0.35);
+    margin: 12px 0; padding: 12px 8px; border-top: 1px dashed rgba(217, 119, 6, 0.35);
     border-bottom: 1px dashed rgba(217, 119, 6, 0.35);
   }
   .verse {
     font-family: var(--serif); font-weight: 700; color: #1E293B;
-    font-size: clamp(19px, 4.5vw, 24px); line-height: 2; text-align: center; letter-spacing: 0.08em;
+    font-size: clamp(18px, 4.5vw, 22px); line-height: 1.9; text-align: center; letter-spacing: 0.08em;
   }
   .verse p { margin: 4px 0; }
-  .panel { border-radius: 18px; padding: 18px 20px; margin-top: 16px; }
+  .panel { border-radius: 16px; padding: 12px 15px; margin-top: 10px; }
   .panel.amber { background: rgba(254, 243, 199, 0.35); border: 1px solid rgba(217, 119, 6, 0.25); }
   .panel.emerald { background: rgba(236, 253, 245, 0.7); border: 1px solid rgba(16, 185, 129, 0.35); }
-  .panel h3 { font-family: var(--serif); font-size: 15px; margin-bottom: 10px; letter-spacing: 0.05em; }
+  .panel h3 { font-family: var(--serif); font-size: 14px; margin-bottom: 8px; letter-spacing: 0.05em; }
   .panel.amber h3 { color: #92400E; }
   .panel.emerald h3 { color: #064E3B; }
-  .panel p { font-family: var(--serif); font-size: 15.5px; line-height: 1.9; color: var(--ink); }
+  .panel p { font-family: var(--serif); font-size: 15px; line-height: 1.8; color: var(--ink); }
   .panel.emerald p { font-family: var(--sans); }
 
   /* 操作按钮组 */
-  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
   .btn {
-    min-height: 48px; border-radius: 16px; font-family: var(--sans); font-size: 15px; font-weight: 600;
+    min-height: 44px; border-radius: 14px; font-family: var(--sans); font-size: 14px; font-weight: 600;
     letter-spacing: 0.05em; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
     transition: transform .15s ease, opacity .15s ease; border: 1px solid transparent;
   }
@@ -229,25 +219,78 @@
     border-radius: 50%; animation: rotate .8s linear infinite; display: inline-block;
   }
 
-  /* 预览图 */
+  /* 预览图：移动端居中弹窗，PC 端常驻内嵌右栏 */
   .preview-panel {
-    background: var(--card); border: 1px solid rgba(217, 119, 6, 0.25); border-radius: 26px;
-    padding: 22px; display: none; position: relative;
+    position: fixed; inset: 0; z-index: 60; display: none;
+    align-items: center; justify-content: center; padding: 20px;
+    background: rgba(30, 20, 10, 0.55);
   }
-  .preview-panel.show { display: block; }
-  .preview-panel h3 { font-family: var(--serif); color: #92400E; font-size: 15px; margin-bottom: 14px; letter-spacing: 0.05em; }
+  .preview-panel.show { display: flex; }
+  .preview-card {
+    position: relative; width: 100%; max-width: 320px;
+    background: var(--card); border: 1px solid rgba(217, 119, 6, 0.25); border-radius: 22px;
+    padding: 20px; box-shadow: 0 24px 50px rgba(69, 26, 3, 0.3);
+  }
+  .preview-card h3 { font-family: var(--serif); color: #92400E; font-size: 15px; margin-bottom: 14px; letter-spacing: 0.05em; }
   .preview-img-wrap { position: relative; display: flex; justify-content: center; }
   .preview-img-wrap img {
     max-width: 280px; width: 100%; border-radius: 16px; box-shadow: 0 14px 30px rgba(120, 72, 20, 0.18);
   }
   .preview-close {
-    position: absolute; top: -10px; right: -6px; width: 34px; height: 34px; border-radius: 50%;
+    position: absolute; top: -10px; right: -10px; width: 34px; height: 34px; border-radius: 50%;
     background: var(--cinnabar-deep); color: #FEF3C7; border: 0; font-size: 15px; cursor: pointer;
     display: flex; align-items: center; justify-content: center;
   }
   .preview-hint { margin-top: 14px; font-size: 13px; color: var(--ink-soft); line-height: 1.7; text-align: center; }
-  @media (min-width: 1024px) {
-    .preview-img-wrap img { max-width: 100%; }
+
+  /* ============ PC 端（≥900px）：点击前仅当前状态，点击后当前状态在左 / 生成内容在右 ============ */
+  @media (min-width: 900px) {
+    .stage {
+      justify-content: flex-start;
+      row-gap: 10px;
+      padding: 24px 36px;
+    }
+    header { width: 100%; max-width: 1100px; margin: 0 auto; text-align: left; padding-top: 0; }
+    h1 { font-size: 34px; margin-top: 18px; }
+    .subtitle { font-size: 14px; margin-top: 12px; line-height: 1.7; }
+    .head-actions { top: 0; right: 4px; }
+    .draw-btn { width: auto; padding: 0 40px; }
+
+    /* 摇签结果出现后切换为左右双栏：左＝当前状态（摇签区），右＝生成内容 */
+    .stage:has(#resultView[style*="display: block"]) {
+      display: grid;
+      grid-template-columns: minmax(280px, 0.78fr) minmax(0, 1.22fr);
+      grid-template-rows: auto minmax(0, 1fr);
+      column-gap: 28px;
+      row-gap: 12px;
+      align-items: stretch; /* 左右两框等高并撑满剩余高度 */
+      align-content: stretch;
+    }
+    .stage:has(#resultView[style*="display: block"]) header { grid-column: 1 / -1; }
+    .stage:has(#resultView[style*="display: block"]) #drawView {
+      display: flex !important; /* 保留左侧当前状态，覆盖脚本对 drawView 的隐藏 */
+      grid-column: 1; grid-row: 2;
+      flex: none; width: 100%; margin-top: 0; padding: 26px 18px; gap: 16px;
+      border: 1px solid rgba(217, 119, 6, 0.24); border-radius: 24px;
+      background: rgba(255, 253, 249, 0.72);
+      box-shadow: 0 18px 40px rgba(120, 72, 20, 0.08);
+    }
+    .stage:has(#resultView[style*="display: block"]) #drawView .draw-btn { width: 100%; margin-top: 4px; }
+    .stage:has(#resultView[style*="display: block"]) #resultView { grid-column: 2; grid-row: 2; margin-top: 0; }
+    .stage:has(#resultView[style*="display: block"]) .result-grid { grid-template-columns: 1fr; gap: 14px; height: 100%; }
+    .stage:has(#resultView[style*="display: block"]) .slip-card {
+      padding: 26px; height: 100%;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .stage:has(#resultView[style*="display: block"]) .verse-block { margin: 16px 0; padding: 16px 8px; }
+    .stage:has(#resultView[style*="display: block"]) .panel { padding: 14px 16px; margin-top: 12px; }
+    .stage:has(#resultView[style*="display: block"]) .actions { margin-top: 16px; }
+
+    /* PC 端隐藏操作按钮组：左侧「诚心摇签」可直接重新生成 */
+    .actions { display: none; }
+
+    /* PC 端不展示分享图预览面板（点「保存灵签图片」仍会直接下载 PNG） */
+    .preview-panel, .preview-panel.show { display: none; }
   }
 </style>
 </head>
@@ -262,10 +305,6 @@
     <div class="badge"><span class="scroll">📜</span>解忧签筒 · 问天地道机</div>
     <h1>每日心境灵签</h1>
     <p class="subtitle">静心三息，摇动签筒，抽取今日先贤赐予的心念指引</p>
-    <div class="mode-switch" id="modeSwitch">
-      <button type="button" data-mode="local" class="active">先贤签库</button>
-      <button type="button" data-mode="ai">AI 定制一签</button>
-    </div>
   </header>
 
   <!-- ===== 视图一：诚心摇签 ===== -->
@@ -280,7 +319,7 @@
       </div>
     </div>
 
-    <div class="mood-panel" id="moodPanel">
+    <div class="mood-panel show" id="moodPanel">
       <label for="moodInput">今日心绪（可选，60 字以内，留空亦可直接摇签）</label>
       <textarea id="moodInput" maxlength="60" placeholder="写下当下的困惑或心情，如：最近工作压力很大，心里有些迷茫……"></textarea>
       <div class="tags" id="tags">
@@ -324,12 +363,14 @@
       </article>
 
       <aside class="preview-panel" id="previewPanel">
-        <h3>分享灵签图</h3>
-        <div class="preview-img-wrap">
-          <img id="previewImg" alt="灵签分享图" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3C/svg%3E" />
-          <button class="preview-close" id="previewClose" aria-label="收起预览">✕</button>
+        <div class="preview-card">
+          <button class="preview-close" id="previewClose" aria-label="关闭预览">✕</button>
+          <h3>分享灵签图</h3>
+          <div class="preview-img-wrap">
+            <img id="previewImg" alt="灵签分享图" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3C/svg%3E" />
+          </div>
+          <p class="preview-hint">若手机浏览器未自动下载，可长按上方图片直接保存到相册。</p>
         </div>
-        <p class="preview-hint">若手机浏览器未自动下载，可长按上方图片直接保存到相册。</p>
       </aside>
     </div>
   </section>
@@ -388,7 +429,6 @@ const LS = {
 };
 let recentIds = LS.get("qian.recent", []);
 let muted = LS.get("qian.muted", false);
-let mode = "local";
 
 function saveRecent() { LS.set("qian.recent", recentIds); }
 
@@ -442,7 +482,7 @@ function playWaterDrop() { tone({ type: "sine", freqFrom: 900, freqTo: 1750, dur
 const $ = id => document.getElementById(id);
 const drawView = $("drawView"), resultView = $("resultView");
 const tubeWrap = $("tubeWrap"), drawBtn = $("drawBtn"), drawBtnText = $("drawBtnText");
-const moodPanel = $("moodPanel"), moodInput = $("moodInput");
+const moodInput = $("moodInput");
 const dateBadge = $("dateBadge"), levelBadge = $("levelBadge"), verseBox = $("verseBox");
 const commentTitle = $("commentTitle"), commentBody = $("commentBody"), adviceBody = $("adviceBody");
 const redrawBtn = $("redrawBtn"), saveBtn = $("saveBtn"), previewPanel = $("previewPanel"), previewImg = $("previewImg");
@@ -464,15 +504,6 @@ $("soundToggle").addEventListener("click", () => {
 });
 renderSoundToggle();
 
-/* ---------- 模式切换 ---------- */
-$("modeSwitch").addEventListener("click", e => {
-  const btn = e.target.closest("button[data-mode]");
-  if (!btn) return;
-  mode = btn.dataset.mode;
-  document.querySelectorAll("#modeSwitch button").forEach(b => b.classList.toggle("active", b === btn));
-  moodPanel.classList.toggle("show", mode === "ai");
-});
-
 /* ---------- 快捷心情标签 ---------- */
 $("tags").addEventListener("click", e => {
   const tag = e.target.closest(".tag");
@@ -482,14 +513,15 @@ $("tags").addEventListener("click", e => {
 });
 
 /* ============================================================
- * 五、取签：本地优先，AI 接口失败无感降级
+ * 五、取签：默认 AI 出签，超时 / 失败无感回落本地签库
  * ============================================================ */
 // 后端基址：同源部署留空（Nginx 反代 /api/）；独立域名时填后端地址，如 "https://api.example.com"
 const API_BASE = "";
+// AI 请求超时：超过该时长未响应，直接回落本地签库，避免页面长时间等待
+const AI_TIMEOUT_MS = 12000;
 
 async function fetchFortune(mood) {
-  if (mode === "local") return getLocalFortune();
-  // AI 模式：先查当日缓存（刷新不重复消耗 Token）
+  // 先查当日缓存（刷新不重复消耗 Token）
   const cacheKey = "qian.aiCache." + todayStr().iso;
   const cached = LS.get(cacheKey, null);
   if (cached) return { ...cached, source: "ai-cache" };
@@ -497,12 +529,13 @@ async function fetchFortune(mood) {
     const resp = await fetch(`${API_BASE}/api/lingqian/draw-fortune`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(AI_TIMEOUT_MS),
       body: JSON.stringify({ mode: "ai", mood: mood.slice(0, 60), recentIds, masterId: "" })
     });
     if (!resp.ok) throw new Error("bad status");
     const data = await resp.json();
     const f = validateSlip(data && data.fortune);
-    if (f) { LS.set(cacheKey, f); return { ...f, source: data.source || "gemini" }; }
+    if (f) { LS.set(cacheKey, f); return { ...f, source: data.source || "ai" }; }
     throw new Error("invalid slip");
   } catch {
     return getLocalFortune(); // 服务端不可达 / 超时 / 解析失败 → 本地签库兜底
@@ -531,7 +564,7 @@ async function drawFortune() {
   setTimeout(playMuyu, 150);
   setTimeout(playMuyu, 300);
 
-  const mood = mode === "ai" ? moodInput.value.trim() : "";
+  const mood = moodInput.value.trim();
   const fortune = await fetchFortune(mood);
 
   setTimeout(() => {
@@ -797,6 +830,7 @@ saveBtn.addEventListener("click", async () => {
 });
 
 $("previewClose").addEventListener("click", () => previewPanel.classList.remove("show"));
+previewPanel.addEventListener("click", e => { if (e.target === previewPanel) previewPanel.classList.remove("show"); });
 </script>
 </body>
 </html>
