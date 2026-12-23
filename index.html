@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>每日心境灵签 · 心境解忧馆</title>
+<meta name="description" content="静心三息，摇动签筒，抽取今日先贤赐予的心念指引。" />
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
+<style>
+  /* ============ 基础与变量 ============ */
+  :root {
+    --paper: #FAF7F2;
+    --card: #FFFDF9;
+    --cinnabar: #DC2626;
+    --cinnabar-deep: #B91C1C;
+    --gold: #D97706;
+    --gold-soft: #FDE68A;
+    --amber-bg: rgba(254, 243, 199, 0.35);
+    --ink: #334155;
+    --ink-soft: #64748B;
+    --serif: "Noto Serif SC", "Songti SC", "SimSun", "STSong", serif;
+    --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--sans);
+    color: var(--ink);
+    background: var(--paper);
+    background-image:
+      radial-gradient(1200px 700px at 50% -10%, rgba(253, 230, 138, 0.18), transparent 60%),
+      radial-gradient(900px 600px at 90% 110%, rgba(217, 119, 6, 0.07), transparent 60%),
+      linear-gradient(180deg, #FAF7F2 0%, #F7F2EA 100%);
+    min-height: 100dvh;
+    touch-action: manipulation;
+  }
+  .stage {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: clamp(16px, 4vw, 32px) clamp(16px, 5vw, 32px) calc(40px + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 1024px) {
+    .stage { max-width: 1080px; }
+  }
+
+  /* ============ 页头 ============ */
+  header { text-align: center; position: relative; padding-top: 8px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: linear-gradient(135deg, var(--cinnabar), var(--cinnabar-deep));
+    color: #FEF3C7; font-size: 13px; font-weight: 600; letter-spacing: 0.08em;
+    padding: 7px 16px; border-radius: 999px; box-shadow: 0 6px 16px rgba(185, 28, 28, 0.22);
+  }
+  .badge .scroll { font-size: 15px; }
+  h1 {
+    font-family: var(--serif); font-weight: 900;
+    font-size: clamp(28px, 6vw, 40px); color: #1E293B;
+    margin-top: 18px; letter-spacing: 0.12em;
+  }
+  .subtitle {
+    margin-top: 10px; color: var(--ink-soft); font-size: clamp(13px, 3vw, 15px);
+    letter-spacing: 0.04em; line-height: 1.7;
+  }
+  .head-actions {
+    position: absolute; top: 0; right: 0; display: flex; gap: 10px; align-items: center;
+  }
+  .icon-btn {
+    width: 44px; height: 44px; border-radius: 14px; border: 1px solid rgba(217, 119, 6, 0.25);
+    background: var(--card); color: var(--ink-soft); font-size: 19px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: transform .15s ease;
+  }
+  .icon-btn:active { transform: scale(0.94); }
+  .mode-switch {
+    display: inline-flex; margin-top: 18px; background: rgba(255, 253, 249, 0.8);
+    border: 1px solid rgba(217, 119, 6, 0.25); border-radius: 999px; padding: 4px; gap: 4px;
+  }
+  .mode-switch button {
+    border: 0; background: transparent; font-family: var(--sans); font-size: 13px; color: var(--ink-soft);
+    padding: 8px 16px; border-radius: 999px; cursor: pointer; transition: all .2s ease;
+  }
+  .mode-switch button.active {
+    background: linear-gradient(135deg, var(--cinnabar), var(--gold)); color: #FFFDF9;
+    font-weight: 600; box-shadow: 0 4px 10px rgba(185, 28, 28, 0.2);
+  }
+
+  /* ============ 视图通用 ============ */
+  .view { margin-top: clamp(24px, 5vw, 40px); }
+  .fade-in { animation: fadeIn .45s cubic-bezier(.22,.9,.36,1) both; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.98) translateY(8px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  /* ============ 签筒视图 ============ */
+  #drawView { display: flex; flex-direction: column; align-items: center; }
+  .tube-wrap { position: relative; width: 190px; height: 250px; display: flex; justify-content: center; }
+  .tube-wrap.shaking { animation: shake .16s ease-in-out infinite; }
+  @keyframes shake {
+    0%   { transform: rotate(-6deg) translateY(0); }
+    50%  { transform: rotate(6deg) translateY(-6px); }
+    100% { transform: rotate(-6deg) translateY(0); }
+  }
+  .stick {
+    position: absolute; bottom: 128px; width: 14px; border-radius: 6px 6px 4px 4px;
+    background: linear-gradient(180deg, #F5D9A8, #D9A85C);
+    box-shadow: inset -2px 0 3px rgba(120, 72, 20, 0.25);
+  }
+  .stick.s1 { height: 118px; left: 66px;  transform: rotate(-6deg); }
+  .stick.s2 { height: 96px;  left: 88px;  transform: rotate(2deg); }
+  .stick.s3 { height: 128px; left: 110px; transform: rotate(8deg); }
+  .tube {
+    position: absolute; bottom: 0; width: 150px; height: 150px;
+    background: linear-gradient(180deg, #B45309 0%, #92400E 45%, #451A03 100%);
+    border: 4px solid rgba(251, 191, 36, 0.8);
+    border-radius: 20px 20px 26px 26px;
+    box-shadow: 0 18px 34px rgba(69, 26, 3, 0.35), inset 0 6px 14px rgba(255, 255, 255, 0.12);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  }
+  .tube::before {
+    content: ""; position: absolute; top: 10px; left: 14px; right: 14px; height: 10px;
+    border-radius: 999px; background: rgba(69, 26, 3, 0.55);
+  }
+  .seal {
+    width: 52px; height: 52px; border-radius: 12px; background: var(--cinnabar);
+    border: 2px solid var(--gold-soft); color: var(--gold-soft);
+    font-family: var(--serif); font-weight: 900; font-size: 28px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 10px rgba(185, 28, 28, 0.35);
+  }
+  .tube-mark {
+    color: var(--gold-soft); font-family: var(--serif); font-size: 13px;
+    letter-spacing: 0.35em; padding-left: 0.35em;
+  }
+
+  /* 心境输入（AI 模式） */
+  .mood-panel {
+    width: 100%; max-width: 440px; margin-top: 26px;
+    background: var(--card); border: 1px solid rgba(217, 119, 6, 0.25); border-radius: 20px;
+    padding: 18px; display: none;
+  }
+  .mood-panel.show { display: block; }
+  .mood-panel label { font-size: 13px; color: var(--ink-soft); letter-spacing: 0.05em; }
+  .mood-panel textarea {
+    width: 100%; margin-top: 10px; resize: none; border: 1px solid rgba(217, 119, 6, 0.3);
+    border-radius: 14px; padding: 12px 14px; font-family: var(--sans); font-size: 15px;
+    background: #FFFDF9; color: var(--ink); line-height: 1.6; outline: none; min-height: 64px;
+  }
+  .mood-panel textarea:focus { border-color: var(--gold); }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .tag {
+    border: 1px solid rgba(6, 78, 59, 0.25); background: rgba(236, 253, 245, 0.6);
+    color: #064E3B; font-size: 13px; padding: 7px 14px; border-radius: 999px; cursor: pointer;
+    transition: all .15s ease;
+  }
+  .tag.active { background: #064E3B; color: #ECFDF5; }
+
+  /* 主按钮 */
+  .draw-btn {
+    margin-top: 30px; width: 100%; max-width: 440px; min-height: 50px; border: 0; border-radius: 18px;
+    background: linear-gradient(135deg, #DC2626 0%, #D97706 60%, #B45309 100%);
+    color: #FFFDF9; font-family: var(--serif); font-weight: 700; font-size: 17px; letter-spacing: 0.12em;
+    cursor: pointer; box-shadow: 0 12px 26px rgba(185, 28, 28, 0.28);
+    transition: transform .15s ease, box-shadow .15s ease; display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  .draw-btn:active { transform: scale(0.98); }
+  .draw-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+  .draw-btn .spin { display: inline-block; animation: rotate 1s linear infinite; }
+  @keyframes rotate { to { transform: rotate(360deg); } }
+  @media (min-width: 640px) {
+    .draw-btn { width: auto; padding: 0 40px; }
+  }
+
+  /* ============ 灵签卡片 ============ */
+  #resultView { display: none; }
+  .result-grid { display: grid; gap: 22px; }
+  @media (min-width: 1024px) {
+    .result-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); align-items: start; }
+  }
+  .slip-card {
+    background: var(--card); border: 1px solid rgba(217, 119, 6, 0.35);
+    border-radius: 26px; padding: clamp(20px, 4.5vw, 30px);
+    box-shadow: 0 20px 44px rgba(120, 72, 20, 0.12);
+  }
+  .slip-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .date-badge {
+    background: rgba(254, 243, 199, 0.55); color: #92400E; font-size: 13px;
+    padding: 7px 13px; border-radius: 999px; letter-spacing: 0.03em;
+  }
+  .level-badge {
+    background: var(--cinnabar-deep); color: #FEF3C7; font-family: var(--serif); font-weight: 700;
+    font-size: 14px; padding: 8px 15px; border-radius: 999px; letter-spacing: 0.06em;
+    box-shadow: 0 4px 12px rgba(185, 28, 28, 0.25);
+  }
+  .verse-block {
+    margin: 22px 0; padding: 22px 8px; border-top: 1px dashed rgba(217, 119, 6, 0.35);
+    border-bottom: 1px dashed rgba(217, 119, 6, 0.35);
+  }
+  .verse {
+    font-family: var(--serif); font-weight: 700; color: #1E293B;
+    font-size: clamp(19px, 4.5vw, 24px); line-height: 2; text-align: center; letter-spacing: 0.08em;
+  }
+  .verse p { margin: 4px 0; }
+  .panel { border-radius: 18px; padding: 18px 20px; margin-top: 16px; }
+  .panel.amber { background: rgba(254, 243, 199, 0.35); border: 1px solid rgba(217, 119, 6, 0.25); }
+  .panel.emerald { background: rgba(236, 253, 245, 0.7); border: 1px solid rgba(16, 185, 129, 0.35); }
+  .panel h3 { font-family: var(--serif); font-size: 15px; margin-bottom: 10px; letter-spacing: 0.05em; }
+  .panel.amber h3 { color: #92400E; }
+  .panel.emerald h3 { color: #064E3B; }
+  .panel p { font-family: var(--serif); font-size: 15.5px; line-height: 1.9; color: var(--ink); }
+  .panel.emerald p { font-family: var(--sans); }
+
+  /* 操作按钮组 */
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
+  .btn {
+    min-height: 48px; border-radius: 16px; font-family: var(--sans); font-size: 15px; font-weight: 600;
+    letter-spacing: 0.05em; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: transform .15s ease, opacity .15s ease; border: 1px solid transparent;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn.primary {
+    background: linear-gradient(135deg, #D97706, #B45309); color: #FFFDF9;
+    box-shadow: 0 10px 22px rgba(180, 83, 9, 0.25);
+  }
+  .btn.secondary { background: #FFFDF9; border-color: rgba(217, 119, 6, 0.45); color: #92400E; }
+  .btn.secondary.done { background: #ECFDF5; border-color: #10B981; color: #064E3B; }
+  .btn:disabled { opacity: 0.7; cursor: wait; }
+  .spinner {
+    width: 16px; height: 16px; border: 2px solid rgba(146, 64, 14, 0.25); border-top-color: #92400E;
+    border-radius: 50%; animation: rotate .8s linear infinite; display: inline-block;
+  }
+
+  /* 预览图 */
+  .preview-panel {
+    background: var(--card); border: 1px solid rgba(217, 119, 6, 0.25); border-radius: 26px;
+    padding: 22px; display: none; position: relative;
+  }
+  .preview-panel.show { display: block; }
+  .preview-panel h3 { font-family: var(--serif); color: #92400E; font-size: 15px; margin-bottom: 14px; letter-spacing: 0.05em; }
+  .preview-img-wrap { position: relative; display: flex; justify-content: center; }
+  .preview-img-wrap img {
+    max-width: 280px; width: 100%; border-radius: 16px; box-shadow: 0 14px 30px rgba(120, 72, 20, 0.18);
+  }
+  .preview-close {
+    position: absolute; top: -10px; right: -6px; width: 34px; height: 34px; border-radius: 50%;
+    background: var(--cinnabar-deep); color: #FEF3C7; border: 0; font-size: 15px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .preview-hint { margin-top: 14px; font-size: 13px; color: var(--ink-soft); line-height: 1.7; text-align: center; }
+  @media (min-width: 1024px) {
+    .preview-img-wrap img { max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- ===== 页头 ===== -->
+  <header>
+    <div class="head-actions">
+      <button class="icon-btn" id="soundToggle" title="音效开关" aria-label="音效开关">🔊</button>
+    </div>
+    <div class="badge"><span class="scroll">📜</span>解忧签筒 · 问天地道机</div>
+    <h1>每日心境灵签</h1>
+    <p class="subtitle">静心三息，摇动签筒，抽取今日先贤赐予的心念指引</p>
+    <div class="mode-switch" id="modeSwitch">
+      <button type="button" data-mode="local" class="active">先贤签库</button>
+      <button type="button" data-mode="ai">AI 定制一签</button>
+    </div>
+  </header>
+
+  <!-- ===== 视图一：诚心摇签 ===== -->
+  <main id="drawView" class="view">
+    <div class="tube-wrap" id="tubeWrap">
+      <div class="stick s1"></div>
+      <div class="stick s2"></div>
+      <div class="stick s3"></div>
+      <div class="tube">
+        <div class="seal">吉</div>
+        <div class="tube-mark">心境解忧</div>
+      </div>
+    </div>
+
+    <div class="mood-panel" id="moodPanel">
+      <label for="moodInput">今日心绪（可选，60 字以内，留空亦可直接摇签）</label>
+      <textarea id="moodInput" maxlength="60" placeholder="写下当下的困惑或心情，如：最近工作压力很大，心里有些迷茫……"></textarea>
+      <div class="tags" id="tags">
+        <button type="button" class="tag">焦虑</button>
+        <button type="button" class="tag">迷茫</button>
+        <button type="button" class="tag">人际</button>
+        <button type="button" class="tag">疲惫</button>
+        <button type="button" class="tag">亲子</button>
+        <button type="button" class="tag">求进</button>
+      </div>
+    </div>
+
+    <button class="draw-btn" id="drawBtn">
+      <span id="drawBtnText">诚心摇签 · 启领灵符</span>
+    </button>
+  </main>
+
+  <!-- ===== 视图二：灵签详情 ===== -->
+  <section id="resultView" class="view">
+    <div class="result-grid">
+      <article class="slip-card fade-in" id="slipCard">
+        <div class="slip-top">
+          <span class="date-badge" id="dateBadge">📅 —</span>
+          <span class="level-badge" id="levelBadge">—</span>
+        </div>
+        <div class="verse-block">
+          <div class="verse" id="verseBox"></div>
+        </div>
+        <div class="panel amber">
+          <h3 id="commentTitle">【解曰 · 大师通达】</h3>
+          <p id="commentBody"></p>
+        </div>
+        <div class="panel emerald">
+          <h3>【微指引 · 当下安住】</h3>
+          <p id="adviceBody"></p>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="redrawBtn">🔄 再摇一签</button>
+          <button class="btn secondary" id="saveBtn">🖼️ 保存灵签图片</button>
+        </div>
+      </article>
+
+      <aside class="preview-panel" id="previewPanel">
+        <h3>分享灵签图</h3>
+        <div class="preview-img-wrap">
+          <img id="previewImg" alt="灵签分享图" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3C/svg%3E" />
+          <button class="preview-close" id="previewClose" aria-label="收起预览">✕</button>
+        </div>
+        <p class="preview-hint">若手机浏览器未自动下载，可长按上方图片直接保存到相册。</p>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ============================================================
+ * 一、内置签库（36 签，本地零 Token）
+ * ============================================================ */
+const FORTUNE_LIBRARY = [
+  { level: "上上签 · 大道自然", verse: "春风过林无留声，流水穿石自成行。\n顺其自然君莫急，花到开时自然明。", commentary: "老子主张无为而治，并非消极等待，而是放下强求、顺应节奏。此刻你不必用力推动一切，守住本分，该来的结果会随时机成熟而来。", actionAdvice: "今日宜：放慢呼吸三件事，不赶进度，给焦躁的心留一寸空地。", masterName: "老子" },
+  { level: "妙乐签 · 逍遥天地", verse: "鹏翼扶摇九万里，蜩鸠笑挤一树间。\n心若逍遥无挂碍，天地宽处任君还。", commentary: "庄子的逍遥，是不被他人评价与细碎得失困住。你此刻的烦闷，多半来自把旁人的目光背在了身上；卸下它，天地自会开阔。", actionAdvice: "今日宜：做一件只为自己开心的小事，不求回报，不盼人夸。", masterName: "庄子" },
+  { level: "大吉签 · 此心光明", verse: "龙场悟道破迷障，知行合一照四方。\n此心光明何所惧，事上磨练即道场。", commentary: "王阳明说心外无物，你的安定不在外界变故里，而在当下这颗心念。遇到难事先稳住自己，念头正了，办法自然浮现。", actionAdvice: "今日宜：把悬而未决的一件事写下来，先做能落地的第一步。", masterName: "王阳明" },
+  { level: "胜局签 · 谋定后动", verse: "知己知彼百战顺，避实击虚计先存。\n三思而后行不躁，残局也能转乾坤。", commentary: "孙子兵法强调先算后战。你近期面对的选择，不必凭一时情绪拍板；摸清形势、备好退路，再出手，胜算更稳。", actionAdvice: "今日宜：列出两件待办的轻重缓急，先攻最有把握的那一件。", masterName: "孙子" },
+  { level: "清净签 · 慈悲安住", verse: "心如止水映山河，怨亲平等起慈悲。\n放下执念花自落，当下安住即莲池。", commentary: "佛陀讲慈悲与觉察，先善待自己，再宽容旁人。若心里憋着委屈，不必急着评判对错，先让情绪松一口气，清醒后再应对。", actionAdvice: "今日宜：对自己说一句体谅的话，喝杯温水，安静坐五分钟。", masterName: "释迦牟尼" },
+  { level: "特吉签 · 一蓑烟雨", verse: "竹杖芒鞋轻胜马，一蓑烟雨任平生。\n黄州惠州皆过往，月明何处不清明。", commentary: "苏轼一生颠沛，却总能在逆境里找到烟火与诗意。你眼下的不顺是暂时的境遇，打不垮你的胸襟，苦日子里也能熬出甜。", actionAdvice: "今日宜：给自己安排一顿热乎饭，配一点喜欢的小食或音乐。", masterName: "苏东坡" },
+  { level: "悠然签 · 采菊东篱", verse: "采菊东篱见南山，心远地偏自清闲。\n不为五斗折腰去，田园风月伴君还。", commentary: "陶渊明的选择，是听从内心而非随波逐流。若你正被疲惫裹挟，不妨退回自己的节奏，把消耗你的应酬与虚名暂放一放。", actionAdvice: "今日宜：留出一段不看手机的独处时光，散步或发呆皆可。", masterName: "陶渊明" },
+  { level: "空灵签 · 狂心顿歇", verse: "空山新雨洗尘埃，明月松间照石台。\n行到水穷云起处，静听流水悟归来。", commentary: "王维诗中有禅意，忙到尽头时，停一停反而有路。不必强撑着连轴转，安静下来的片刻，会替你理清纷乱的头绪。", actionAdvice: "今日宜：远眺窗外或绿植片刻，让眼睛与思绪一起休息。", masterName: "王维" },
+  { level: "清欢签 · 茶烟细细", verse: "一碗清茶洗俗肠，火候分寸细思量。\n人间至味皆清淡，慢品方知岁月长。", commentary: "陆羽精于茶事，讲究分寸与耐心。生活也如沏茶，急不得；把一件件小事做细，平淡的日常自会透出温润的回甘。", actionAdvice: "今日宜：认真泡一杯热茶或温水，慢慢喝完，不边做别的事。", masterName: "陆羽" },
+  { level: "破局签 · 峰回路转", verse: "沉舟侧畔千帆过，病树前头万木春。\n莫道此路多坎坷，柳暗花明又一村。", commentary: "刘禹锡屡遭贬谪仍笔力雄健。低谷不是终局，你见过的灰暗越深，越能看见新生的转机；再坚持一程，局面会缓缓松动。", actionAdvice: "今日宜：给一件搁置已久的小事推进一小步，看看反馈。", masterName: "刘禹锡" },
+  { level: "平和签 · 人间有味", verse: "随富随贫且随喜，不开口笑是痴人。\n粗茶淡饭皆知足，心安之处是吾身。", commentary: "白居易写诗浅白温暖，主张知足常乐。攀比与强求最耗心神，把目光收回自己已拥有的东西上，日子会轻省许多。", actionAdvice: "今日宜：记下三件当下值得感恩的小事，哪怕微不足道。", masterName: "白居易" },
+  { level: "觉照签 · 灵魂镜照", verse: "菩提本无树与台，明镜亦非染尘埃。\n本来面目何曾动，狂心歇处悟门开。", commentary: "惠能讲明心见性，烦恼多源于念头攀援。觉察自己又在胡思乱想时，轻轻把心拉回当下，不评判、不纠缠，心念自会清朗。", actionAdvice: "今日宜：做三次深呼吸，呼气比吸气更长，安住此刻。", masterName: "六祖惠能" },
+  { level: "笃行签 · 积善成德", verse: "不积跬步无千里，锲而不舍金石穿。\n日日小功不间断，厚积薄发自盎然。", commentary: "荀子强调后天积累与自律。你想要的改变，不靠一次豪赌，而靠每天微小而稳定的行动；方向对了，慢一点也会到达。", actionAdvice: "今日宜：选定一个小习惯，今天只完成它的第一轮。", masterName: "荀子" },
+  { level: "浩然签 · 正气长存", verse: "吾善养吾浩然气，贫贱不移志不颓。\n天将降大任于我，苦尽甘来锦绣归。", commentary: "孟子讲大丈夫的底气，来自守住原则与自尊。遇到打压不必自我怀疑，挺直腰杆把事做好，时间会站在有底气的人一边。", actionAdvice: "今日宜：拒绝一件勉强自己的事，或明确表达一次真实想法。", masterName: "孟子" },
+  { level: "开怀签 · 满船清梦", verse: "桃花庵里酒逢春，半醉半醒过凡尘。\n别人笑我太疯癫，我自清闲笑世人。", commentary: "唐寅以风流藏傲骨，得失之间看得通透。紧绷太久的你，不妨学他留几分洒脱，天大的事，也先哄自己开心再说。", actionAdvice: "今日宜：看一段能让自己笑出来的内容，允许轻松一刻。", masterName: "唐寅" },
+  { level: "坚韧签 · 柳暗花明", verse: "山重水复疑无路，柳暗花明又一村。\n铁马冰河心未老，微光也可照征程。", commentary: "陆游一生壮志难酬，仍笔笔见骨。眼下看似走不通的路，往往是转弯前的迷雾；稳住心气，转机常在再撑一下之后。", actionAdvice: "今日宜：把难处写在纸上，圈出自己能掌控的那一部分。", masterName: "陆游" },
+  { level: "通达签 · 难得糊涂", verse: "删繁就简三秋树，领异标新二月花。\n难得糊涂心不闷，竹影清风即是家。", commentary: "郑板桥的糊涂，是不纠结细枝末节的通透。有些事看清即可，不必件件较真；腾出心力，留给真正重要的人与事。", actionAdvice: "今日宜：放下一件翻来覆去想的小事，告诉自己“随它去”。", masterName: "郑板桥" },
+  { level: "专注签 · 初心聚焦", verse: "求知若饥虚心谷，删繁就简见真章。\n记住你终将老去事，方知何为不可放。", commentary: "乔布斯说专注等于说不。你被琐事拉扯时，回到最初想做成的那件事，砍掉多余选项，把精力压到一个点上，反而走得更快。", actionAdvice: "今日宜：从待办里划掉一件可有可无的事，集中精力做核心项。", masterName: "史蒂夫·乔布斯" },
+  { level: "猛进签 · 第一性原理", verse: "拆解本质寻新路，不畏人言试百回。\n第一性理推到底，星辰大海可相追。", commentary: "马斯克习惯回到基本事实重新推演，而非被惯例束缚。困在旧办法里时，不妨从零问起：这件事最根本的约束是什么？新路往往由此打开。", actionAdvice: "今日宜：对一个困扰已久的问题，写下三条最底层的事实再判断。", masterName: "埃隆·马斯克" },
+  { level: "和解签 · 家庭觉醒", verse: "接纳家人本面目，情绪归位不背包。\n温柔而有边界感，关系回暖路自遥。", commentary: "萨巴瑞讲家庭觉醒：先分清哪些是自己的情绪，哪些是家人的课题。理解亲人的局限，同时守住边界，关系会在不紧绷中慢慢靠近。", actionAdvice: "今日宜：与家人沟通时先听完对方，再平和表达自己的感受。", masterName: "沙法利·萨巴瑞" },
+  { level: "柔忍签 · 上善若水", verse: "上善若水利万物，处下不争德自敷。\n柔弱胜刚强自古，水滴石穿意不孤。", commentary: "老子看中水的柔韧：不争锋芒，却能穿透坚石。硬碰硬的争执解决不了问题时，柔一点、退一步，反而能保住自己想要的结果。", actionAdvice: "今日宜：遇到冲突先缓三分钟再回应，语气放软一步。", masterName: "老子" },
+  { level: "梦蝶签 · 放下执念", verse: "庄周梦蝶两不知，悲欢得失幻中移。\n看破聚散寻常事，此心不被外物羁。", commentary: "庄子以蝶喻梦，提醒你执着的人和事本就流转不定。握紧只会生苦，看淡聚散，得失之间反而留得住从容。", actionAdvice: "今日宜：对一件纠结已久的事做“允许”练习：接受它暂时不如意。", masterName: "庄子" },
+  { level: "磨心签 · 事上磨练", verse: "静坐常思己之过，遇事磨练动心忍。\n人须在事上磨剑，方立得住不浮沉。", commentary: "王阳明知行合一，功夫都在具体事上磨。你想躲回舒适区时，恰恰是成长的关口；把眼前的难事当作修行，心性会越来越稳。", actionAdvice: "今日宜：直面一件一直回避的小事，只处理第一步即可。", masterName: "王阳明" },
+  { level: "知止签 · 以逸待劳", verse: "兵不压境先谋势，守静待变后发先。\n进退有度知止足，不贪小利失大船。", commentary: "孙子讲节奏与止损，贪功冒进易翻船。近期若有诱惑性的机会，先评估风险再行动；懂得适可而止，本身就是一种胜利。", actionAdvice: "今日宜：核查一笔开支或一项承诺，不必要的及时收回。", masterName: "孙子" },
+  { level: "宽心签 · 随缘自适", verse: "蜗牛角上争何事，石火光中寄此身。\n随富随贫且欢喜，不开口笑是痴人。", commentary: "白居易把纷争看得很小：牛角尖里的输赢，不值得耗光心情。把目光放长，眼前的委屈与得失，在一生尺度上不过是一瞬。", actionAdvice: "今日宜：出门晒晒太阳或看看天空，把烦心事短暂放一放。", masterName: "白居易" },
+  { level: "顿悟签 · 直下承当", verse: "迷时师度悟自度，佛法在世间不孤。\n一念回归心是佛，眼前百事俱开铺。", commentary: "惠能讲迷悟只在一念。想通了，困住你的难题就换了模样；不必向外求答案，安静地问问自己心底真正想要什么。", actionAdvice: "今日宜：独处片刻，写下心里冒出来的第一个真实念头。", masterName: "六祖惠能" },
+  { level: "守拙签 · 归园田居", verse: "误落尘网三十载，羁鸟恋林返旧宅。\n守拙归园存本真，不违心愿自安宁。", commentary: "陶渊明归隐是守住本性不被俗世改造。如果你正扮演着不喜欢的角色，偶尔回到让自己舒服的状态，充电后再出发也不迟。", actionAdvice: "今日宜：做一件能让自己回到放松状态的小事，不为功利。", masterName: "陶渊明" },
+  { level: "平和签 · 空山不语", verse: "涧户寂无人语响，繁花静落自开谢。\n晚年惟好静诸事，不挂心怀岁月嘉。", commentary: "王维晚年好静，与自己和平共处。外界越喧闹，越要留出安静的角落；在独处里蓄满能量，再去应对纷扰会更从容。", actionAdvice: "今日宜：安排一段不被打扰的安静时间，读书或静坐。", masterName: "王维" },
+  { level: "惜缘签 · 细水长流", verse: "茶经一卷藏岁月，冷暖浓淡皆用心。\n人情往来如烹茗，文火慢煮见真淳。", commentary: "陆羽懂茶也懂分寸：再好的缘分也需细养。关系与身体都一样，急火猛煮容易伤身，温和持久地照料，才能长长久久。", actionAdvice: "今日宜：给一位久未联系的亲友发一句简短问候。", masterName: "陆羽" },
+  { level: "达观签 · 秋意清朗", verse: "自古逢秋悲寂寥，我言秋日胜春朝。\n晴空一鹤排云上，豁达胸襟万里遥。", commentary: "刘禹锡一反悲秋旧调，愁绪来时更要主动换个视角。处境未必变，但心境可以选择向上；看见光亮的人，先一步走出低谷。", actionAdvice: "今日宜：选一件久未做的开心事，列入本周日程。", masterName: "刘禹锡" },
+  { level: "自省签 · 日参省己", verse: "君子博学日省己，知行不惑路不迷。\n闻过则喜改未晚，积跬步至千里堤。", commentary: "荀子主张每日反省、及时修正。与其为过去的选择懊恼，不如复盘哪里可以改进；清醒地改错，比一味自责更有力量。", actionAdvice: "今日宜：复盘一件近期的事，记下一条下次可改进之处。", masterName: "荀子" },
+  { level: "乐道签 · 反求诸己", verse: "行有不得反求己，爱人不亲反其仁。\n浩然之气养长久，不怨天来不尤人。", commentary: "孟子说遇事先向内检视，不是自我苛责，而是把主动权握回手里。外界暂时使不上劲时，调整自己的做法与心态，路会重新展开。", actionAdvice: "今日宜：遇到不顺时，先找自己能调整的一个动作，而非抱怨环境。", masterName: "孟子" },
+  { level: "疏狂签 · 风月自赏", verse: "闲来写就青山卖，不使人间造孽钱。\n酒醒只在花前坐，自由二字值千贯。", commentary: "唐寅画山卖字，守住底线不随浊流。再难也别丢了自己的原则与审美；靠踏实换来的自在，比投机得来的安稳更长久。", actionAdvice: "今日宜：拒绝一次违心的迎合，守住自己的节奏。", masterName: "唐寅" },
+  { level: "温厚签 · 山家清供", verse: "小楼一夜听春雨，深巷明朝卖杏花。\n细碎日常藏暖意，家人闲坐灯如花。", commentary: "陆游的诗里有壮志也有烟火。别总盯着未完成的目标，身边热腾腾的饭菜、灯下的家人，正是奔波日子里最实在的慰藉。", actionAdvice: "今日宜：认真陪家人或自己吃一顿饭，聊聊家常。", masterName: "陆游" },
+  { level: "自愈签 · 温柔边界", verse: "先把自己照顾好，情绪小船不飘摇。\n温柔坚定划边界，关系有序爱不消。", commentary: "萨巴瑞提醒，照顾好自己是一切关系的前提。不必为了讨好他人一直透支，疲惫时先充电；你状态稳定了，周围的关系才稳。", actionAdvice: "今日宜：早点休息或安排一段放松时间，把睡眠与身体放在首位。", masterName: "沙法利·萨巴瑞" },
+  { level: "匠心签 · 极致简约", verse: "至繁归于至简处，细节打磨见真心。\n产品如人存温度，把喜欢的事做深。", commentary: "乔布斯追求把复杂化为简洁，专注打磨真正在意的作品。手头的事不必贪多求全，把一件小事做到精致，价值自会被看见。", actionAdvice: "今日宜：把一件正在做的事多打磨一个细节，做到自己满意为止。", masterName: "史蒂夫·乔布斯" }
+];
+
+/* ============================================================
+ * 二、本地持久化与去重记忆
+ * ============================================================ */
+const MAX_RECENT_MEMORY = 8;
+const LS = {
+  get(k, fallback) { try { const v = localStorage.getItem(k); return v === null ? fallback : JSON.parse(v); } catch { return fallback; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+let recentIds = LS.get("qian.recent", []);
+let muted = LS.get("qian.muted", false);
+let mode = "local";
+
+function saveRecent() { LS.set("qian.recent", recentIds); }
+
+function getLocalFortune() {
+  let candidates = FORTUNE_LIBRARY.map((_, i) => i).filter(i => !recentIds.includes(i));
+  if (candidates.length === 0) {
+    recentIds = recentIds.slice(Math.ceil(MAX_RECENT_MEMORY / 2)); // 释放一半旧记录
+    candidates = FORTUNE_LIBRARY.map((_, i) => i).filter(i => !recentIds.includes(i));
+  }
+  const idx = candidates[Math.floor(Math.random() * candidates.length)];
+  recentIds.push(idx);
+  if (recentIds.length > MAX_RECENT_MEMORY) recentIds = recentIds.slice(-MAX_RECENT_MEMORY);
+  saveRecent();
+  return { ...FORTUNE_LIBRARY[idx], source: "local" };
+}
+
+/* ============================================================
+ * 三、Web Audio API 音效合成（零音频文件）
+ * ============================================================ */
+let audioCtx = null;
+function getCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function tone({ type, freqFrom, freqTo, duration, volume, delay = 0 }) {
+  if (muted) return;
+  const ctx = getCtx();
+  const t0 = ctx.currentTime + delay;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freqFrom, t0);
+  osc.frequency.exponentialRampToValueAtTime(freqTo, t0 + duration);
+  gain.gain.setValueAtTime(volume, t0);
+  gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(t0);
+  osc.stop(t0 + duration + 0.02);
+}
+function playMuyu() { tone({ type: "triangle", freqFrom: 440, freqTo: 160, duration: 0.12, volume: 0.7 }); }
+function playChime() {
+  const notes = [523.25, 659.25, 783.99, 1046.5];
+  notes.forEach((f, i) => tone({ type: "sine", freqFrom: f, freqTo: f, duration: 1.2, volume: 0.2, delay: i * 0.07 }));
+}
+function playWaterDrop() { tone({ type: "sine", freqFrom: 900, freqTo: 1750, duration: 0.25, volume: 0.25 }); }
+
+/* ============================================================
+ * 四、DOM 引用与状态
+ * ============================================================ */
+const $ = id => document.getElementById(id);
+const drawView = $("drawView"), resultView = $("resultView");
+const tubeWrap = $("tubeWrap"), drawBtn = $("drawBtn"), drawBtnText = $("drawBtnText");
+const moodPanel = $("moodPanel"), moodInput = $("moodInput");
+const dateBadge = $("dateBadge"), levelBadge = $("levelBadge"), verseBox = $("verseBox");
+const commentTitle = $("commentTitle"), commentBody = $("commentBody"), adviceBody = $("adviceBody");
+const redrawBtn = $("redrawBtn"), saveBtn = $("saveBtn"), previewPanel = $("previewPanel"), previewImg = $("previewImg");
+let currentSlip = null;
+let drawing = false;
+
+/* ---------- 日期工具 ---------- */
+function todayStr() {
+  const d = new Date();
+  const week = ["日", "一", "二", "三", "四", "五", "六"][d.getDay()];
+  return { label: `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 · 星期${week}`, iso: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` };
+}
+
+/* ---------- 音效开关 ---------- */
+function renderSoundToggle() { $("soundToggle").textContent = muted ? "🔇" : "🔊"; }
+$("soundToggle").addEventListener("click", () => {
+  muted = !muted; LS.set("qian.muted", muted); renderSoundToggle();
+  if (!muted) playWaterDrop();
+});
+renderSoundToggle();
+
+/* ---------- 模式切换 ---------- */
+$("modeSwitch").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-mode]");
+  if (!btn) return;
+  mode = btn.dataset.mode;
+  document.querySelectorAll("#modeSwitch button").forEach(b => b.classList.toggle("active", b === btn));
+  moodPanel.classList.toggle("show", mode === "ai");
+});
+
+/* ---------- 快捷心情标签 ---------- */
+$("tags").addEventListener("click", e => {
+  const tag = e.target.closest(".tag");
+  if (!tag) return;
+  document.querySelectorAll(".tag").forEach(t => t.classList.toggle("active", t === tag));
+  moodInput.value = tag.textContent;
+});
+
+/* ============================================================
+ * 五、取签：本地优先，AI 接口失败无感降级
+ * ============================================================ */
+// 后端基址：同源部署留空（Nginx 反代 /api/）；独立域名时填后端地址，如 "https://api.example.com"
+const API_BASE = "";
+
+async function fetchFortune(mood) {
+  if (mode === "local") return getLocalFortune();
+  // AI 模式：先查当日缓存（刷新不重复消耗 Token）
+  const cacheKey = "qian.aiCache." + todayStr().iso;
+  const cached = LS.get(cacheKey, null);
+  if (cached) return { ...cached, source: "ai-cache" };
+  try {
+    const resp = await fetch(`${API_BASE}/api/lingqian/draw-fortune`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode: "ai", mood: mood.slice(0, 60), recentIds, masterId: "" })
+    });
+    if (!resp.ok) throw new Error("bad status");
+    const data = await resp.json();
+    const f = validateSlip(data && data.fortune);
+    if (f) { LS.set(cacheKey, f); return { ...f, source: data.source || "gemini" }; }
+    throw new Error("invalid slip");
+  } catch {
+    return getLocalFortune(); // 服务端不可达 / 超时 / 解析失败 → 本地签库兜底
+  }
+}
+
+function validateSlip(f) {
+  if (!f || typeof f !== "object") return null;
+  const fields = ["level", "verse", "commentary", "actionAdvice", "masterName"];
+  for (const k of fields) if (typeof f[k] !== "string" || !f[k].trim()) return null;
+  return f;
+}
+
+/* ============================================================
+ * 六、摇签流程
+ * ============================================================ */
+async function drawFortune() {
+  if (drawing) return;
+  drawing = true;
+  drawBtn.disabled = true;
+  drawBtnText.textContent = "竹签摇动中…";
+  tubeWrap.classList.add("shaking");
+
+  // 0ms / 150ms / 300ms 三声碰撞
+  playMuyu();
+  setTimeout(playMuyu, 150);
+  setTimeout(playMuyu, 300);
+
+  const mood = mode === "ai" ? moodInput.value.trim() : "";
+  const fortune = await fetchFortune(mood);
+
+  setTimeout(() => {
+    tubeWrap.classList.remove("shaking");
+    playChime();
+    showResult(fortune);
+    drawing = false;
+    drawBtn.disabled = false;
+    drawBtnText.textContent = "诚心摇签 · 启领灵符";
+  }, 800);
+}
+
+function showResult(slip) {
+  currentSlip = slip;
+  const { label } = todayStr();
+  dateBadge.textContent = `📅 ${label}`;
+  levelBadge.textContent = slip.level;
+  verseBox.innerHTML = slip.verse.split("\n").map(line => `<p>${line}</p>`).join("");
+  commentTitle.textContent = slip.masterName ? `【解曰 · ${slip.masterName}点拨】` : "【解曰 · 大师通达】";
+  commentBody.textContent = slip.commentary;
+  adviceBody.textContent = slip.actionAdvice;
+  drawView.style.display = "none";
+  resultView.style.display = "block";
+  const card = $("slipCard");
+  card.classList.remove("fade-in"); void card.offsetWidth; card.classList.add("fade-in");
+  previewPanel.classList.remove("show");
+  saveBtn.disabled = false;
+  saveBtn.classList.remove("done");
+  saveBtn.innerHTML = "🖼️ 保存灵签图片";
+  resultView.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function backToDraw() {
+  resultView.style.display = "none";
+  drawView.style.display = "flex";
+  drawView.classList.remove("fade-in"); void drawView.offsetWidth; drawView.classList.add("fade-in");
+}
+
+drawBtn.addEventListener("click", drawFortune);
+redrawBtn.addEventListener("click", () => { backToDraw(); setTimeout(drawFortune, 120); });
+
+/* 桌面端 Space / Enter 触发摇签 */
+document.addEventListener("keydown", e => {
+  if ((e.code === "Space" || e.code === "Enter") && drawView.style.display !== "none" && !drawing) {
+    e.preventDefault(); drawFortune();
+  }
+});
+
+/* ============================================================
+ * 七、Canvas 高清分享图生成
+ * ============================================================ */
+const CW = 750, PAD = 46, CW_INNER = CW - PAD * 2;
+
+const NO_BREAK_BEFORE = "。，；：、）」』”！？.,!?）";
+function wrapLines(ctx, text, maxWidth) {
+  const lines = [];
+  let line = "";
+  for (const ch of text) {
+    if (ch === "\n") { lines.push(line); line = ""; continue; }
+    const test = line + ch;
+    if (line && ctx.measureText(test).width > maxWidth && !NO_BREAK_BEFORE.includes(ch)) {
+      lines.push(line); line = ch;
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+async function buildCanvas() {
+  await document.fonts?.ready;
+  const slip = currentSlip;
+  const { label } = todayStr();
+
+  // 先离屏测量排版，计算动态高度
+  const measure = document.createElement("canvas").getContext("2d");
+  const serif = `"Noto Serif SC","Songti SC","SimSun",serif`;
+  const sans = `"Plus Jakarta Sans","PingFang SC",sans-serif`;
+
+  // 文本行预备（测量字体与绘制字体保持一致，避免行数估算偏少）
+  measure.font = `700 34px ${serif}`;
+  const verseLines = slip.verse.split("\n").flatMap(v => wrapLines(measure, v, CW_INNER - 70));
+  measure.font = `500 22px ${serif}`;
+  const commentaryLines = wrapLines(measure, slip.commentary, CW_INNER - 56);
+  measure.font = `400 21px ${sans}`;
+  const adviceLines = wrapLines(measure, slip.actionAdvice, CW_INNER - 56);
+
+  // 高度预算（与下方绘制几何参数一一对应）
+  let y = 46;
+  y += 52 + 16;            // 印章 + 间距
+  y += 38 + 16;            // 标题行 + 间距
+  y += 34 + 20;            // 日期/签级行 + 间距
+  const verseH = 24 + 30 + 46 * (verseLines.length - 1) + 18;
+  y += verseH + 20;
+  const commH = 56 + 32 * (commentaryLines.length - 1) + 18;
+  y += commH + 18;
+  const advH = 56 + 30 * (adviceLines.length - 1) + 18;
+  y += advH + 26;
+  y += 28 + 26;            // 虚线 → 签语句 → 署名行
+  const H = Math.ceil(y + 30);
+
+  const canvas = document.createElement("canvas");
+  canvas.width = CW; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+
+  /* 1. 宣纸背景 + 纤维噪点 */
+  const bg = ctx.createLinearGradient(0, 0, CW, H);
+  bg.addColorStop(0, "#FAF6EE"); bg.addColorStop(0.5, "#FDFBF7"); bg.addColorStop(1, "#F6EFE2");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, CW, H);
+  for (let i = 0; i < 450; i++) {
+    ctx.fillStyle = "rgba(180, 140, 100, 0.035)";
+    ctx.fillRect(Math.random() * CW, Math.random() * H, 2, 2);
+  }
+
+  /* 2. 双框 + 角饰 */
+  ctx.lineWidth = 4; ctx.strokeStyle = "#B91C1C";
+  roundRect(ctx, 14, 14, CW - 28, H - 28, 18); ctx.stroke();
+  ctx.lineWidth = 1.5; ctx.strokeStyle = "#D97706";
+  roundRect(ctx, 26, 26, CW - 52, H - 52, 12); ctx.stroke();
+  drawCorners(ctx, 14, 14, CW - 28, H - 28);
+
+  let cy = 46;
+
+  /* 3. 印章 + 标题 */
+  ctx.fillStyle = "#DC2626";
+  roundRect(ctx, CW / 2 - 26, cy, 52, 52, 10); ctx.fill();
+  ctx.strokeStyle = "#FDE68A"; ctx.lineWidth = 2;
+  roundRect(ctx, CW / 2 - 20, cy + 6, 40, 40, 6); ctx.stroke();
+  ctx.fillStyle = "#FDE68A"; ctx.font = `900 28px ${serif}`;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("吉", CW / 2, cy + 27);
+  ctx.textBaseline = "alphabetic";
+  cy += 52 + 16;
+
+  ctx.fillStyle = "#78350F"; ctx.font = `700 28px ${serif}`;
+  ctx.fillText("心 境 解 忧 馆 · 每 日 灵 签", CW / 2, cy + 18);
+  cy += 38 + 16;
+
+  // 日期胶囊（左）+ 签级胶囊（右）
+  ctx.font = `500 18px ${sans}`;
+  const dateText = `📅 公历 ${label}`;
+  const dateW = ctx.measureText(dateText).width + 34;
+  ctx.fillStyle = "rgba(254,243,199,0.6)";
+  roundRect(ctx, PAD, cy, dateW, 34, 17); ctx.fill();
+  ctx.fillStyle = "#92400E"; ctx.textAlign = "left";
+  ctx.fillText(dateText, PAD + 17, cy + 18);
+
+  const levelText = slip.level;
+  const levelW = ctx.measureText(levelText).width + 34;
+  ctx.fillStyle = "#B91C1C";
+  roundRect(ctx, CW - PAD - levelW, cy, levelW, 34, 17); ctx.fill();
+  ctx.fillStyle = "#FEF3C7"; ctx.font = `700 18px ${serif}`;
+  ctx.textAlign = "center";
+  ctx.fillText(levelText, CW - PAD - levelW / 2, cy + 18);
+  cy += 34 + 20;
+
+  /* 4. 签诗框 */
+  const verseTop = cy;
+  ctx.fillStyle = "rgba(254, 243, 199, 0.35)";
+  roundRect(ctx, PAD, verseTop, CW_INNER, verseH, 16); ctx.fill();
+  ctx.strokeStyle = "rgba(217,119,6,0.3)"; ctx.lineWidth = 1;
+  roundRect(ctx, PAD, verseTop, CW_INNER, verseH, 16); ctx.stroke();
+  // 装饰引号
+  ctx.fillStyle = "rgba(217,119,6,0.22)"; ctx.font = `900 56px ${serif}`;
+  ctx.textAlign = "left"; ctx.fillText("“", PAD + 14, verseTop + 50);
+  ctx.textAlign = "right"; ctx.fillText("”", CW - PAD - 14, verseTop + verseH - 14);
+  // 签诗
+  ctx.fillStyle = "#1E293B"; ctx.font = `700 34px ${serif}`; ctx.textAlign = "center";
+  verseLines.forEach((line, i) => ctx.fillText(line, CW / 2, verseTop + 24 + 30 + i * 46));
+  cy += verseH + 20;
+
+  /* 5. 解曰框 */
+  ctx.fillStyle = "rgba(255, 251, 235, 0.95)";
+  roundRect(ctx, PAD, cy, CW_INNER, commH, 16); ctx.fill();
+  ctx.strokeStyle = "rgba(217,119,6,0.25)";
+  roundRect(ctx, PAD, cy, CW_INNER, commH, 16); ctx.stroke();
+  ctx.fillStyle = "#92400E"; ctx.font = `700 20px ${serif}`; ctx.textAlign = "left";
+  const title = slip.masterName ? `【解曰 · ${slip.masterName}点拨】` : "【解曰 · 大师通达】";
+  ctx.fillText(title, PAD + 20, cy + 28);
+  ctx.fillStyle = "#334155"; ctx.font = `500 22px ${serif}`;
+  commentaryLines.forEach((line, i) => ctx.fillText(line, PAD + 20, cy + 56 + i * 32));
+  cy += commH + 18;
+
+  /* 6. 微指引框 */
+  ctx.fillStyle = "rgba(236, 253, 245, 0.95)";
+  roundRect(ctx, PAD, cy, CW_INNER, advH, 16); ctx.fill();
+  ctx.strokeStyle = "rgba(16,185,129,0.3)";
+  roundRect(ctx, PAD, cy, CW_INNER, advH, 16); ctx.stroke();
+  ctx.fillStyle = "#064E3B"; ctx.font = `700 20px ${serif}`; ctx.textAlign = "left";
+  ctx.fillText("【微指引 · 当下安住】", PAD + 20, cy + 28);
+  ctx.fillStyle = "#334155"; ctx.font = `400 21px ${sans}`;
+  adviceLines.forEach((line, i) => ctx.fillText(line, PAD + 20, cy + 56 + i * 30));
+  cy += advH + 26;
+
+  /* 7. 页脚 */
+  ctx.strokeStyle = "rgba(217,119,6,0.4)"; ctx.lineWidth = 1.5;
+  ctx.setLineDash([8, 8]);
+  ctx.beginPath(); ctx.moveTo(PAD, cy); ctx.lineTo(CW - PAD, cy); ctx.stroke();
+  ctx.setLineDash([]);
+  cy += 28;
+  ctx.fillStyle = "#78350F"; ctx.font = `500 20px ${serif}`; ctx.textAlign = "center";
+  ctx.fillText("万事由心造 · 境随心转 · 常安常乐", CW / 2, cy);
+  cy += 26;
+  ctx.fillStyle = "#94A3B8"; ctx.font = `400 15px ${sans}`;
+  ctx.fillText("保存自「心境解忧馆」· 东西方八方智者愈心", CW / 2, cy);
+
+  return canvas;
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  if (ctx.roundRect) { ctx.roundRect(x, y, w, h, r); return; }
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawCorners(ctx, x, y, w, h) {
+  const L = 26, off = 8;
+  ctx.strokeStyle = "#B91C1C"; ctx.lineWidth = 3;
+  ctx.beginPath();
+  // 左上
+  ctx.moveTo(x + off, y + off + L); ctx.lineTo(x + off, y + off); ctx.lineTo(x + off + L, y + off);
+  // 右上
+  ctx.moveTo(x + w - off - L, y + off); ctx.lineTo(x + w - off, y + off); ctx.lineTo(x + w - off, y + off + L);
+  // 左下
+  ctx.moveTo(x + off, y + h - off - L); ctx.lineTo(x + off, y + h - off); ctx.lineTo(x + off + L, y + h - off);
+  // 右下
+  ctx.moveTo(x + w - off - L, y + h - off); ctx.lineTo(x + w - off, y + h - off); ctx.lineTo(x + w - off, y + h - off - L);
+  ctx.stroke();
+}
+
+/* ---------- 保存按钮状态流转 ---------- */
+saveBtn.addEventListener("click", async () => {
+  if (drawing || !currentSlip) return;
+  playWaterDrop();
+  saveBtn.disabled = true;
+  saveBtn.innerHTML = '<span class="spinner"></span> 生成中…';
+  try {
+    const canvas = await buildCanvas();
+    const url = canvas.toDataURL("image/png");
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `心境解忧灵签_${todayStr().iso}.png`;
+    document.body.appendChild(a); a.click(); a.remove();
+    previewImg.src = url;
+    previewPanel.classList.add("show");
+    saveBtn.classList.add("done");
+    saveBtn.innerHTML = "✓ 已保存图片";
+    setTimeout(() => {
+      saveBtn.classList.remove("done");
+      saveBtn.disabled = false;
+      saveBtn.innerHTML = "🖼️ 保存灵签图片";
+    }, 3000);
+  } catch {
+    saveBtn.disabled = false;
+    saveBtn.innerHTML = "🖼️ 保存灵签图片";
+  }
+});
+
+$("previewClose").addEventListener("click", () => previewPanel.classList.remove("show"));
+</script>
+</body>
+</html>
