@@ -430,6 +430,11 @@ const LS = {
 let recentIds = LS.get("qian.recent", []);
 let muted = LS.get("qian.muted", false);
 
+// 清理旧版本遗留的当日 AI 缓存键（现已改为 3 秒短节流，不再写整天缓存）
+try {
+  Object.keys(localStorage).filter(k => k.startsWith("qian.aiCache.")).forEach(k => localStorage.removeItem(k));
+} catch {}
+
 function saveRecent() { LS.set("qian.recent", recentIds); }
 
 function getLocalFortune() {
@@ -519,27 +524,43 @@ $("tags").addEventListener("click", e => {
 const API_BASE = "";
 // AI 请求超时：超过该时长未响应，直接回落本地签库，避免页面长时间等待
 const AI_TIMEOUT_MS = 12000;
+// 短节流：两次请求间隔小于该时长，复用上次结果，避免连点重复消耗 Token
+const REQUEST_COOLDOWN_MS = 3000;
+let inFlight = null;   // 进行中的请求，复用同一 Promise，防并发重复
+let lastResult = null; // 上次成功结果，供节流窗口内复用
+let lastFetchAt = 0;  // 上次发出请求的时间戳
 
 async function fetchFortune(mood) {
-  // 先查当日缓存（刷新不重复消耗 Token）
-  const cacheKey = "qian.aiCache." + todayStr().iso;
-  const cached = LS.get(cacheKey, null);
-  if (cached) return { ...cached, source: "ai-cache" };
-  try {
-    const resp = await fetch(`${API_BASE}/api/lingqian/draw-fortune`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(AI_TIMEOUT_MS),
-      body: JSON.stringify({ mode: "ai", mood: mood.slice(0, 60), recentIds, masterId: "" })
-    });
-    if (!resp.ok) throw new Error("bad status");
-    const data = await resp.json();
-    const f = validateSlip(data && data.fortune);
-    if (f) { LS.set(cacheKey, f); return { ...f, source: data.source || "ai" }; }
-    throw new Error("invalid slip");
-  } catch {
-    return getLocalFortune(); // 服务端不可达 / 超时 / 解析失败 → 本地签库兜底
+  // 进行中：直接复用同一请求，不重复发
+  if (inFlight) return inFlight;
+  // 3 秒节流窗口内：复用上次成功结果，不再请求
+  const now = Date.now();
+  if (lastResult && now - lastFetchAt < REQUEST_COOLDOWN_MS) {
+    return { ...lastResult, source: "cooldown" };
   }
+  lastFetchAt = now;
+  inFlight = (async () => {
+    try {
+      const resp = await fetch(`${API_BASE}/api/lingqian/draw-fortune`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(AI_TIMEOUT_MS),
+        body: JSON.stringify({ mode: "ai", mood: mood.slice(0, 60), recentIds, masterId: "" })
+      });
+      if (!resp.ok) throw new Error("bad status");
+      const data = await resp.json();
+      const f = validateSlip(data && data.fortune);
+      if (!f) throw new Error("invalid slip");
+      const result = { ...f, source: data.source || "ai" };
+      lastResult = result; // 仅缓存成功结果用于节流兜底
+      return result;
+    } catch {
+      return getLocalFortune(); // 服务端不可达 / 超时 / 解析失败 → 本地签库兜底
+    } finally {
+      inFlight = null;
+    }
+  })();
+  return inFlight;
 }
 
 function validateSlip(f) {
